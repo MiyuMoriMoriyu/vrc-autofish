@@ -40,7 +40,8 @@
   "limits": {
     "max_session_minutes": 0,
     "max_catches": 1000,
-    "catch_limit_on": false
+    "catch_limit_on": false,
+    "max_resets_in_row": 15
   },
   "keys": {
     "summon_rod_scancode": 20,

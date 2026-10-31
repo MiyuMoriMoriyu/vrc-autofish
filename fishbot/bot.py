@@ -48,6 +48,7 @@ class Bot(threading.Thread):
         self.last_progress = -1.0
         self.fails_in_row = 0
         self.resets_in_row = 0
+        self.resets_since_round = 0
         self.recasts = 0
         self.collect = False
         self.stats = {"state": "PAUSED", "catches": 0, "misses": 0, "fps": 0.0, "duty": 0.0,
@@ -76,7 +77,7 @@ class Bot(threading.Thread):
         if self.started_at is None:
             self.started_at = time.time()
         self.state = RESET_ROD
-        self.resets_in_row = self.recasts = 0
+        self.resets_in_row = self.resets_since_round = self.recasts = 0
         self.stats["note"] = "running"
         log.info("RESUME")
         self.running.set()
@@ -176,8 +177,14 @@ class Bot(threading.Thread):
         return state, img
 
     def s_reset_rod(self):
+        limit = self.cfg["limits"]["max_resets_in_row"]
+        if limit and self.resets_since_round >= limit:
+            log.info("rod reset %d times in a row, stopping", self.resets_since_round)
+            self.pause(f"Rod reset {limit} times in a row, so the bot stopped. Check VRChat, then press F8.")
+            raise Interrupted
         self.seller.recover()
         self.resets_in_row += 1
+        self.resets_since_round += 1
         for attempt in range(1, max(1, self.t["reset_tries"]) + 1):
             self.click(button="right")
             self.wait(self.t["reset_drop_wait_s"])
@@ -368,6 +375,7 @@ class Bot(threading.Thread):
         return RESULT
 
     def s_result(self):
+        self.resets_since_round = 0
         p = self.last_progress
         caught = p < 0 or p >= self.cfg["detect"]["meter"]["escape_below"]
         self.stats["catches" if caught else "misses"] += 1

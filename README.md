@@ -16,10 +16,10 @@ Works on **Windows** and **Linux** (Linux is new, see [Limits](#limits)).
 
 | System | File |
 |---|---|
-| Windows 10 / 11 | [**Fish-Bot-Windows.zip**](https://github.com/MiyuMoriMoriyu/vrc-autofish/releases/latest/download/Fish-Bot-Windows.zip) |
-| Linux (Steam + Proton) | [**Fish-Bot-Linux.tar.gz**](https://github.com/MiyuMoriMoriyu/vrc-autofish/releases/latest/download/Fish-Bot-Linux.tar.gz) |
+| Windows 10 / 11 | [**Fish-Bot-Windows.zip**](../../releases/latest/download/Fish-Bot-Windows.zip) |
+| Linux (Steam + Proton) | [**Fish-Bot-Linux.tar.gz**](../../releases/latest/download/Fish-Bot-Linux.tar.gz) |
 
-All versions are on the [Releases](https://github.com/MiyuMoriMoriyu/vrc-autofish/releases) page.
+All versions are on the [Releases](../../releases) page.
 
 ## Before you start
 
@@ -87,7 +87,7 @@ VRChat has to stay in front. **Clicking another window pauses the bot**: click b
 | **Auto sell every 900 caught** | opens the backpack and sells your fish, then goes back to fishing |
 | **Attraction rate** | your rod's Attraction rate (0-100). It sets how long the bot waits for a bite: 30 s below 20, 20 s from 20 to 49, 12 s from 50 |
 
-The numbers 1000 and 900 can be changed in `config.json` (`max_catches` and `every`). The hotkeys are there too.
+The numbers 1000 and 900 can be changed in `config.json` (`max_catches` and `every`), along with the reset limit (`max_resets_in_row`, 0 = off) and the hotkeys.
 
 ## If something goes wrong
 
@@ -101,15 +101,17 @@ The panel says what is wrong under the switches.
 | F8 / F9 is used by another program | Close the program that uses that key, then reopen Fish Bot. |
 | Nothing found 3 times in a row | Check the settings pictures, your rod look and your spot. |
 | Rod left lying with its line out | Pick the rod back up, then press F8. |
+| Rod reset 15 times in a row, so the bot stopped... | Something keeps going wrong (rod, spot, menu open, game frozen). Look at VRChat, fix it, then press F8. |
 | VRChat lost focus | Click into VRChat, then press F8. |
 
-If the bot itself crashes, a message shows the error. Please [open an issue](https://github.com/MiyuMoriMoriyu/vrc-autofish/issues) with a screenshot of it and your `logs` folder.
+If the bot itself crashes, a message shows the error. Please [open an issue](../../issues) with a screenshot of it and your `logs` folder.
 
 ## How it works
 
 - It only **looks at the VRChat window** (screenshots, read with OpenCV colour and shape rules) and **sends normal mouse clicks and key presses**, the same as you would. No mods, no memory reading, nothing injected into the game.
 - Each round: cast, wait for the **"!"**, hook, find the skillcheck, then hold and release the mouse to keep the fish inside the bar until the meter fills.
 - **Failsafes:** no bite in time resets the rod, a line that never went out gets recast, a missing rod gets summoned again, a round that runs over 90 s is ended, and it pauses as soon as VRChat loses focus.
+- **Stops when stuck:** if the rod has to be reset 15 times in a row without a single finished round, the bot stops instead of looping forever.
 
 ## Limits
 
